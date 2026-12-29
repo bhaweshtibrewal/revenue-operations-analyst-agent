@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Revenue Operations Analyst Agent"
+abstract: "Revenue Operations Analyst Agent is a free, open-source AI agent skill. It keeps every inbound lead routed once, owned by one person and traceable to its source."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI revenue operations analyst"
+  - "CRM hygiene"
+  - "lead routing rules"
+  - "duplicate records"
+  - "pipeline reporting"
+  - "lead stage stamps"
+  - "RevOps audit"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"

@@ -1,0 +1,32 @@
+# Revenue Operations Analyst Agent
+
+> Revenue Operations Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. Free under Apache-2.0.
+
+Revenue Operations Analyst Agent is part of Xtarvrse Skills (https://github.com/bhaweshtibrewal/xtarvrse-skills).
+Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent. Apache-2.0. See NOTICE.
+Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
+Licence: Apache-2.0. Version: 0.1.0. The skill file is the source of truth for the workflow.
+
+## Use it with
+
+- Claude Code, the Claude apps and the Claude API: load `skills/revenue-operations-analyst-agent/SKILL.md` (Agent Skills format)
+- ChatGPT (Business, Enterprise, Healthcare and Edu) and the Gemini app: upload the skill folder as a skill
+- Codex, Antigravity, Gemini CLI, Cursor (now Grok Build), GitHub Copilot, Devin Desktop, OpenCode and goose: copy the folder into `.agents/skills/`
+- Any other agent: follow `AGENTS.md`
+
+## Docs
+
+- [README](https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
+- [SKILL.md](https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent/blob/main/skills/revenue-operations-analyst-agent/SKILL.md): the full workflow in Agent Skills format
+- [AGENTS.md](https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
+
+## Install
+
+- Skills installer: `npx skills add bhaweshtibrewal/revenue-operations-analyst-agent`
+- Claude Code: `/plugin marketplace add bhaweshtibrewal/revenue-operations-analyst-agent` then `/plugin install revenue-operations-analyst-agent@revenue-operations-analyst-agent`
+
+## Optional
+
+- [CHANGELOG](https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent/blob/main/CHANGELOG.md): release notes
+- [LICENSE](https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent/blob/main/LICENSE): Apache License 2.0
+- [CITATION.cff](https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent/blob/main/CITATION.cff): how to cite this repo
