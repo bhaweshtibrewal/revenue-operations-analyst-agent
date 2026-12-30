@@ -1,13 +1,13 @@
 ---
 name: revenue-operations-analyst-agent
 description: >-
-  Keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. One routing rule covers every lead source, qualification and attribution are written down, a lead-quality ledger follows each paid campaign's leads to sales outcome and raw CRM pulls never enter git. Use it to add a lead source, classify new leads, fix duplicate or orphaned leads or judge lead quality by campaign.
+  Use when leads are messy in your CRM: a new form whose leads need a home, the same company showing up three times, leads with no owner or no source, a definition of a qualified lead that sales and marketing both accept, a visitor export to clean into a call list or finding out which ad campaign sends leads that sales can close. Writes one routing rule for every source, stamps each lead with its audience and stage on arrival and tests the rule on an export before anyone changes the CRM. Keeps raw customer data out of git. Not for judging the ads (use paid-media-manager-agent) or choosing which programme each audience gets (use demand-generation-manager-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Revenue Operations Analyst Agent
@@ -205,8 +205,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `revenue-operations-analyst-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent and opens a pull request that adds the
-  text to `skills/revenue-operations-analyst-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/revenue-operations-analyst-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 

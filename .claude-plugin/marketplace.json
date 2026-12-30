@@ -1,6 +1,6 @@
 {
   "name": "revenue-operations-analyst-agent",
-  "description": "Keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. One routing rule covers every lead source, qualification and attribution are written down, a lead-quality ledger follows each paid campaign's leads to sales outcome and raw CRM pulls never enter git. Use it to add a lead source, classify new leads, fix duplicate or orphaned leads or judge lead quality by campaign.",
+  "description": "Use when leads are messy in your CRM: a new form whose leads need a home, the same company showing up three times, leads with no owner or no source, a definition of a qualified lead that sales and marketing both accept, a visitor export to clean into a call list or finding out which ad campaign sends leads that sales can close. Writes one routing rule for every source, stamps each lead with its audience and stage on arrival and tests the rule on an export before anyone changes the CRM. Keeps raw customer data out of git. Not for judging the ads (use paid-media-manager-agent) or choosing which programme each audience gets (use demand-generation-manager-agent).",
   "owner": {
     "name": "Bhawesh Tibrewal"
   },
@@ -8,7 +8,7 @@
     {
       "name": "revenue-operations-analyst-agent",
       "source": "./",
-      "description": "Keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. One routing rule covers every lead source, qualification and attribution are written down, a lead-quality ledger follows each paid campaign's leads to sales outcome and raw CRM pulls never enter git. Use it to add a lead source, classify new leads, fix duplicate or orphaned leads or judge lead quality by campaign."
+      "description": "Use when leads are messy in your CRM: a new form whose leads need a home, the same company showing up three times, leads with no owner or no source, a definition of a qualified lead that sales and marketing both accept, a visitor export to clean into a call list or finding out which ad campaign sends leads that sales can close. Writes one routing rule for every source, stamps each lead with its audience and stage on arrival and tests the rule on an export before anyone changes the CRM. Keeps raw customer data out of git. Not for judging the ads (use paid-media-manager-agent) or choosing which programme each audience gets (use demand-generation-manager-agent)."
     }
   ]
 }
