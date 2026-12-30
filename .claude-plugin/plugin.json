@@ -1,7 +1,7 @@
 {
   "name": "revenue-operations-analyst-agent",
   "description": "Use when leads are messy in your CRM: a new form whose leads need a home, the same company showing up three times, leads with no owner or no source, a definition of a qualified lead that sales and marketing both accept, a visitor export to clean into a call list or finding out which ad campaign sends leads that sales can close. Writes one routing rule for every source, stamps each lead with its audience and stage on arrival and tests the rule on an export before anyone changes the CRM. Keeps raw customer data out of git. Not for judging the ads (use paid-media-manager-agent) or choosing which programme each audience gets (use demand-generation-manager-agent).",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
