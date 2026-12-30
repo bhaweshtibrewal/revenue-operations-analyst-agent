@@ -110,27 +110,27 @@
 <line x1="1057.0" y1="527.1" x2="919.1" y2="327.7" stroke="#5EDB8F" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="860.3" y1="74.2" x2="696.1" y2="65.5" stroke="#5EDB8F" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="860.3" y1="74.2" x2="987.7" y2="204.3" stroke="#5EDB8F" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="919.1" cy="327.7" r="20" fill="url(#halo)"/>
+<circle cx="919.1" cy="327.7" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="919.1" cy="327.7" r="4.2" fill="#5EDB8F"/>
-<circle cx="919.1" cy="327.7" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
-<circle cx="898.3" cy="274.6" r="20" fill="url(#halo)"/>
+<circle cx="919.1" cy="327.7" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
+<circle cx="898.3" cy="274.6" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="898.3" cy="274.6" r="4.2" fill="#5EDB8F"/>
-<circle cx="898.3" cy="274.6" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
-<circle cx="987.7" cy="204.3" r="20" fill="url(#halo)"/>
+<circle cx="898.3" cy="274.6" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
+<circle cx="987.7" cy="204.3" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="987.7" cy="204.3" r="4.2" fill="#5EDB8F"/>
-<circle cx="987.7" cy="204.3" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
-<circle cx="904.4" cy="550.8" r="20" fill="url(#halo)"/>
+<circle cx="987.7" cy="204.3" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
+<circle cx="904.4" cy="550.8" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="904.4" cy="550.8" r="4.2" fill="#5EDB8F"/>
-<circle cx="904.4" cy="550.8" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
-<circle cx="696.1" cy="65.5" r="20" fill="url(#halo)"/>
+<circle cx="904.4" cy="550.8" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
+<circle cx="696.1" cy="65.5" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="696.1" cy="65.5" r="4.2" fill="#5EDB8F"/>
-<circle cx="696.1" cy="65.5" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
-<circle cx="1057.0" cy="527.1" r="20" fill="url(#halo)"/>
+<circle cx="696.1" cy="65.5" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
+<circle cx="1057.0" cy="527.1" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="1057.0" cy="527.1" r="4.2" fill="#5EDB8F"/>
-<circle cx="1057.0" cy="527.1" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
-<circle cx="860.3" cy="74.2" r="20" fill="url(#halo)"/>
+<circle cx="1057.0" cy="527.1" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
+<circle cx="860.3" cy="74.2" r="20" fill="#5EDB8F" fill-opacity=".14"/>
 <circle cx="860.3" cy="74.2" r="4.2" fill="#5EDB8F"/>
-<circle cx="860.3" cy="74.2" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".45"/>
+<circle cx="860.3" cy="74.2" r="9" fill="none" stroke="#5EDB8F" stroke-opacity=".5"/>
 <circle cx="561.0" cy="143.2" r="0.8" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="763.6" cy="609.9" r="0.8" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="945.7" cy="377.7" r="1.0" fill="#7C776E" fill-opacity=".5"/>
@@ -193,9 +193,9 @@
 <circle cx="1189.3" cy="521.5" r="0.6" fill="#7C776E" fill-opacity=".5"/>
 <rect width="1280" height="640" fill="url(#fade)"/>
 </g>
-<rect x="72" y="68" width="269" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="72" y="68" width="395" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="89" cy="83" r="4.5" fill="#5EDB8F"/>
-<text x="103" y="88" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  SALES</text>
+<text x="103" y="88" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  SALES</text>
 <text x="69" y="247" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="71" font-weight="700" letter-spacing="-2.1" fill="#F6F3EC">Revenue Operations</text>
 <text x="69" y="320" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="71" font-weight="700" letter-spacing="-2.1" fill="#F6F3EC">Analyst Agent</text>
 <text x="72" y="375" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="28" fill="#B9B4AA">Keeps every inbound lead routed once, owned by one</text>
