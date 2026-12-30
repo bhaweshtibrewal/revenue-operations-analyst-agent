@@ -4,26 +4,61 @@
 leads.csv    columns: lead_id, email, phone, source, note
 accounts.csv columns: account_id, owner, emails (semicolon list), phones (semicolon list)
 
-Usage: route.py --leads leads.csv --accounts accounts.csv --owners "A,B" --out plan.csv [--free-mail extra.com]
+Usage: route.py --leads leads.csv --accounts accounts.csv --owners "A,B" --out plan.csv [--free-mail extra.com,more.org]
+
+A cell that is not an email or a phone number ("n/a", all zeros) never matches anybody and is noted in flags.
+Exit codes: 0 plan written, 2 refused or bad input (a missing column, no leads, an output path git would track).
+
+It does NOT see: your live CRM, or two people who share one phone number (they match as one).
+It compares the last ten digits of a phone, so a number typed without its area code does not match.
 """
 import argparse
 import csv
+import io
+import os
 import pathlib
 import re
 import subprocess
 import sys
 
 FREE_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com", "icloud.com",
-             "proton.me", "protonmail.com", "aol.com", "mail.com", "yandex.com", "gmx.com"}
+             "proton.me", "protonmail.com", "aol.com", "mail.com", "yandex.com", "gmx.com",
+             "googlemail.co.uk", "me.com", "mac.com", "pm.me", "msn.com", "rocketmail.com", "fastmail.com", "tutanota.com",
+             "web.de", "t-online.de", "orange.fr", "free.fr", "wanadoo.fr", "laposte.net", "libero.it", "btinternet.com",
+             "comcast.net", "verizon.net", "att.net", "qq.com", "163.com", "126.com", "naver.com", "hanmail.net",
+             "rediffmail.com", "mail.ru", "bk.ru", "uol.com.br", "bol.com.br"}
+# The big ones run a domain per country: yahoo.co.uk, hotmail.fr, live.com.au.
+FREE_FAMILY = re.compile(r"(yahoo|ymail|hotmail|live|outlook|gmx|yandex|aol)\.[a-z]{2,3}(\.[a-z]{2})?")
+BLANK = {"", "n/a", "na", "none", "null", "unknown", "-", "no"}
+EMAIL = re.compile(r"[^@\s;,<>]+@[^@\s;,<>]+")
+
+
+def read_text(path):
+    """The text of a file saved as UTF-8 (with or without a mark, as Excel does) or as UTF-16 with a mark."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
 
 
 def norm_email(e):
-    return (e or "").strip().lower()
+    """The address in lower case, or an empty string when the text is not one address."""
+    e = (e or "").strip().lower()
+    e = re.sub(r"^.*<(.*)>$", r"\1", e)
+    return e if EMAIL.fullmatch(e) else ""
 
 
 def norm_phone(p):
-    d = re.sub(r"\D", "", p or "")
-    return d[-10:] if len(d) >= 7 else ""
+    """The last ten digits without an extension, or an empty string when it is no real number (all one digit)."""
+    d = re.sub(r"\D", "", re.sub(r"(?i)\s*(ext\.?|extension|x|#)\s*\d+\s*$", "", p or ""))
+    return d[-10:] if len(d) >= 7 and len(set(d[-7:])) > 1 else ""
+
+
+def not_read(kind, text):
+    return (text or "").strip().lower() not in BLANK and not (norm_email if kind == "email" else norm_phone)(text)
+
+
+def is_free(d, free_mail):
+    return d in free_mail or bool(FREE_FAMILY.fullmatch(d))
 
 
 def domain(e):
@@ -35,10 +70,10 @@ def load_accounts(rows):
     by_email, by_phone, by_domain = {}, {}, {}
     for r in rows:
         acc = {"account_id": r["account_id"], "owner": r["owner"]}
-        for e in filter(None, (norm_email(x) for x in (r.get("emails") or "").split(";"))):
+        for e in filter(None, (norm_email(x) for x in re.split(r"[;,\n]", r.get("emails") or ""))):
             by_email[e] = acc
             by_domain.setdefault(domain(e), acc)
-        for p in filter(None, (norm_phone(x) for x in (r.get("phones") or "").split(";"))):
+        for p in filter(None, (norm_phone(x) for x in re.split(r"[;,\n]", r.get("phones") or ""))):
             by_phone[p] = acc
     return by_email, by_phone, by_domain
 
@@ -51,17 +86,18 @@ def route(leads, accounts, owners, free_mail=FREE_MAIL):
     for lead in leads:
         e, p, src = norm_email(lead.get("email")), norm_phone(lead.get("phone")), (lead.get("source") or "").strip()
         flags = [] if src else ["no source tag"]
+        flags += [f"{kind} is not readable" for kind in ("email", "phone") if not_read(kind, lead.get(kind))]
         acc = by_email.get(e) if e else None
         acc = acc or (by_phone.get(p) if p else None)
         d = domain(e)
         if acc:
             action = "task-existing"
-        elif d and d not in free_mail and d in by_domain:
+        elif d and not is_free(d, free_mail) and d in by_domain:
             acc, action = by_domain[d], "review"
             flags.append("company domain matches a different person")
         elif not e and not p:
             plan.append({"lead_id": lead.get("lead_id", ""), "action": "drop", "account_id": "", "owner": "",
-                         "task": "", "flags": "no email or phone"})
+                         "task": "", "flags": "; ".join(["no email or phone"] + [f for f in flags if "readable" in f])})
             continue
         else:
             made += 1
@@ -70,7 +106,7 @@ def route(leads, accounts, owners, free_mail=FREE_MAIL):
             action = "new-account"
             if e:
                 by_email[e] = acc
-                if d and d not in free_mail:
+                if d and not is_free(d, free_mail):
                     by_domain.setdefault(d, acc)
             if p:
                 by_phone[p] = acc
@@ -88,8 +124,13 @@ def git_tracks(path):
     """True when path sits inside a git work tree and is not ignored."""
     path = pathlib.Path(path).resolve()
     folder = path.parent
-    inside = subprocess.run(["git", "-C", str(folder), "rev-parse", "--is-inside-work-tree"],
-                            capture_output=True, text=True)
+    try:
+        inside = subprocess.run(["git", "-C", str(folder), "rev-parse", "--is-inside-work-tree"],
+                                capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"})
+    except FileNotFoundError:  # no git on this machine: only a .git folder above would make it a repo
+        return any((p / ".git").exists() for p in (folder, *folder.parents))
+    if inside.returncode != 0 and "not a git repository" not in inside.stderr:
+        return True  # git could not answer, so do not write people's data here
     if inside.returncode != 0 or inside.stdout.strip() != "true":
         return False
     ignored = subprocess.run(["git", "-C", str(folder), "check-ignore", "-q", str(path)])
@@ -113,9 +154,11 @@ def _read_crew_keys(path):
     import re as _re
     keys = {}
     try:
-        with open(path, encoding="utf-8") as fh:
-            text = fh.read()
-    except OSError:
+        text = read_text(path)
+    except FileNotFoundError:
+        return keys
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"note: {path} could not be read, so its answers are not used ({e})", file=sys.stderr)
         return keys
     for line in text.splitlines():
         if line.startswith("## "):
@@ -152,6 +195,18 @@ def _with_crew_profile(argv):
     return rest
 
 
+def read_csv(path, needed, one_of):
+    """Rows with column names in lower case. A missing column stops the run, because every match would fail without a word."""
+    reader = csv.reader(io.StringIO(read_text(path), newline=""))
+    header = [h.strip().lower() for h in next(reader, [])]
+    missing = [c for c in needed if c not in header]
+    if not any(c in header for c in one_of):
+        missing.append(" or ".join(one_of))
+    if missing:
+        raise ValueError(f"{path}: missing columns: {', '.join(missing)}")
+    return [dict(zip(header, r)) for r in reader if any(c.strip() for c in r)]
+
+
 def main(argv=None):
     argv = _with_crew_profile(sys.argv[1:] if argv is None else list(argv))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -161,15 +216,33 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--free-mail", action="append", default=[])
     a = ap.parse_args(argv)
+    folder = pathlib.Path(a.out).resolve().parent
+    if not folder.is_dir():
+        print(f"error: the folder {folder} does not exist", file=sys.stderr)
+        return 2
+    if pathlib.Path(a.out).resolve() in (pathlib.Path(a.leads).resolve(), pathlib.Path(a.accounts).resolve()):
+        print(f"refused: {a.out} is an input file. Write the plan somewhere else.", file=sys.stderr)
+        return 2
     if git_tracks(a.out):
         print(f"refused: {a.out} would be tracked by git. Write it to an ignored folder.", file=sys.stderr)
         return 2
-    with open(a.leads, newline="", encoding="utf-8") as f:
-        leads = list(csv.DictReader(f))
-    with open(a.accounts, newline="", encoding="utf-8") as f:
-        accounts = list(csv.DictReader(f))
-    owners = [o.strip() for o in a.owners.split(",") if o.strip()]
-    plan = route(leads, accounts, owners, FREE_MAIL | {x.lower() for x in a.free_mail})
+    try:
+        leads = read_csv(a.leads, ["lead_id"], ["email", "phone"])
+        accounts = read_csv(a.accounts, ["account_id", "owner"], ["emails", "phones"])
+        if not leads:
+            raise ValueError(f"{a.leads} has no leads, so nothing was planned")
+        owners = [o.strip() for o in a.owners.split(",") if o.strip()]
+        extra = {x.strip().lower().lstrip("@") for part in a.free_mail for x in part.split(",")} - {""}
+        plan = route(leads, accounts, owners, FREE_MAIL | extra)
+    except (OSError, ValueError, csv.Error) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    if not accounts:
+        print(f"note: {a.accounts} has no accounts, so every lead looks new", file=sys.stderr)
+    for r in accounts:
+        for kind, column in (("email", "emails"), ("phone", "phones")):
+            if any(not_read(kind, x) for x in re.split(r"[;,\n]", r.get(column) or "")):
+                print(f"note: account {r['account_id']}: an entry in {column} is not readable and matches nobody", file=sys.stderr)
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["lead_id", "action", "account_id", "owner", "task", "flags"])
         w.writeheader()

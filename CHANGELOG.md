@@ -2,6 +2,16 @@
 
 All notable changes to Revenue Operations Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: two leads with "n/a" as their email, or a phone of all zeros, were treated as one person and the second joined the account of the first. Such a cell never matches now and is noted in `flags`.
+- Fixed: a phone with an extension did not match the account it belongs to, so a known customer got a new account and another owner.
+- Fixed: strangers at yahoo.co.uk, hotmail.fr and other country versions of free mail were matched as one company.
+- Fixed: `--free-mail a.com,b.com` (and `free_mail` in the profile) was read as one domain, so neither counted.
+- Fixed: a file saved by Excel as "CSV UTF-8" crashed the script or left `lead_id` empty. A missing column, a missing file or a file with no leads is now one error line and exit 2.
+- Fixed: `--out` could point at the leads or accounts file and overwrite it. That is refused now, and so is a folder where git cannot say whether it tracks the file.
+- `SKILL.md` and the README now say what the script does not see.
+
 ## v0.4.0
 
 - The worked example is corrected: what it says now follows from its own numbers and sources.

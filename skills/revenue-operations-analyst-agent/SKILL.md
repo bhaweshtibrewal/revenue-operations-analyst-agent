@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Revenue Operations Analyst Agent
@@ -219,6 +219,8 @@ paths or secrets.
 - `references/raw-data-handling.md`: cleaning exports and keeping personal data out of git.
 - `references/worked-example.md`: an invented company from new form to ledger.
 - `scripts/route.py`: routing simulator (standard library, never writes to a CRM).
+  It does not see your live CRM, or two people who share one phone number (they match as one).
+  It compares the last ten digits of a phone, so a number typed without its area code does not match.
 
 Keep this file under 500 lines. Put long detail in `references/` next to it and load it only when a step needs it.
 

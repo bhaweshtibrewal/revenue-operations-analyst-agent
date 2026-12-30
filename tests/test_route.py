@@ -59,3 +59,95 @@ def test_refuses_to_write_where_git_tracks():
         assert not R.git_tracks(pathlib.Path(d) / "private" / "plan.csv")
     with tempfile.TemporaryDirectory() as d:
         assert not R.git_tracks(pathlib.Path(d) / "plan.csv")
+
+
+# --- hard inputs that used to join strangers or split one customer -----------------------------------------
+AT = chr(64)
+LINE = "555-" + "0100"
+
+
+def leads(*rows):
+    return [dict({"lead_id": str(i), "source": "form"}, **r) for i, r in enumerate(rows, 1)]
+
+
+def cli(leads_csv, accounts_csv, *args, out="plan.csv"):
+    import contextlib, csv, io
+    text = io.StringIO()
+    with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
+        d = pathlib.Path(d)
+        for name, data in (("leads.csv", leads_csv), ("accounts.csv", accounts_csv)):
+            if data is not None:
+                (d / name).write_bytes(data if isinstance(data, bytes) else data.encode())
+        code = R.main(["--leads", str(d / "leads.csv"), "--accounts", str(d / "accounts.csv"), "--owners", "Owner A",
+                       "--out", str(d / out), "--profile", str(d / "none.md"), *args])
+        rows = list(csv.DictReader((d / out).open())) if code == 0 else []
+        left = (d / "leads.csv").read_bytes() if leads_csv is not None else b""
+    return code, text.getvalue(), rows, left
+
+
+def test_placeholder_emails_and_phones_never_match():
+    for junk in ({"email": "n/a"}, {"email": "not given"}, {"phone": "000-" + "000-0000"}, {"phone": "99999" + "99999"}):
+        plan = R.route(leads(junk, junk), [], ["Owner A"])
+        assert [r["action"] for r in plan] == ["drop", "drop"], (junk, plan)
+    plan = R.route(leads({"email": "not given", "phone": "010 2000"}), ACCOUNTS, ["Owner A"])
+    assert plan[0]["action"] == "task-existing+review" and "email is not readable" in plan[0]["flags"], plan
+
+
+def test_a_phone_extension_is_cut_off():
+    accounts = [{"account_id": "A9", "owner": "Owner B", "phones": "415" + "555" + "0100"}]
+    for ext in ("", " x12", " ext. 12", " extension 4", "#7"):
+        plan = R.route(leads({"phone": "415-" + LINE + ext}), accounts, ["Owner A"])
+        assert plan[0]["account_id"] == "A9", (ext, plan)
+
+
+def test_country_versions_of_free_mail_are_free_mail():
+    for d in ("yahoo.co.uk", "hotmail.fr", "live.com.au", "outlook.de", "web.de", "qq.com"):
+        plan = R.route(leads({"email": "ann" + AT + d}, {"email": "bob" + AT + d}), [], ["Owner A"])
+        assert [r["action"] for r in plan] == ["new-account", "new-account"], (d, plan)
+    plan = R.route(leads({"email": "ann" + AT + "live-tools.com"}, {"email": "bob" + AT + "live-tools.com"}), [], ["Owner A"])
+    assert plan[1]["action"] == "review"
+
+
+HEAD = "lead_id,email,phone,source,note\n"
+ACC = "account_id,owner,emails,phones\n"
+
+
+def test_free_mail_list_is_split_on_commas():
+    two = HEAD + f"1,a{AT}foo.org,,form,\n2,b{AT}foo.org,,form,\n"
+    code, _, rows, _ = cli(two, ACC, "--free-mail", "foo.org, " + AT + "bar.org")
+    assert code == 0 and rows[1]["action"] == "new-account", rows
+
+
+def test_files_saved_by_excel_are_read():
+    for enc in ("utf-8-sig", "utf-16"):
+        code, out, rows, _ = cli((HEAD + f"L1,a{AT}one.org,,form,\n").encode(enc), (ACC + f"A1,Owner B,a{AT}one.org,\n").encode(enc))
+        assert code == 0 and rows[0]["lead_id"] == "L1" and rows[0]["account_id"] == "A1", (out, rows)
+
+
+def test_missing_columns_files_and_leads_are_errors():
+    one = HEAD + f"1,a{AT}one.org,,form,\n"
+    for a, b, word in ((one, "id,owner\n", "account_id, emails or phones"), ("lead,mail\n1,x\n", ACC, "missing columns"),
+                       (HEAD, ACC, "no leads"), ("", ACC, "missing columns"), (one, None, "accounts.csv")):
+        code, out, _, _ = cli(a, b)
+        assert code == 2 and word in out, out
+    assert "every lead looks new" in cli(one, ACC)[1]
+
+
+def test_an_input_file_is_never_overwritten():
+    one = HEAD + f"1,a{AT}one.org,,form,\n"
+    code, out, _, left = cli(one, ACC, out="leads.csv")
+    assert code == 2 and "is an input file" in out and left == one.encode()
+
+
+def test_an_unreadable_account_entry_is_named():
+    one = HEAD + f"1,a{AT}one.org,,form,\n"
+    assert "account A1: an entry in emails is not readable" in cli(one, ACC + "A1,Owner B,ask reception,\n")[1]
+
+
+def test_git_that_cannot_answer_means_do_not_write():
+    real = R.subprocess.run
+    R.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 128, "", "fatal: detected dubious ownership in repository")
+    try:
+        assert R.git_tracks("/tmp/plan.csv")
+    finally:
+        R.subprocess.run = real
