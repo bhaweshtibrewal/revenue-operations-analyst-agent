@@ -17,7 +17,7 @@ duplicate account under the old setup. Under the one rule: 0 duplicates, 9 domai
 | Existing | 11 | one past order on the account |
 | Unclear | 6 | phone only, matches two accounts |
 
-The 4 partner leads leave the count and go to the partner queue.
+4 more leads came from partners. They are not in these 120 and go to the partner queue.
 
 **Ledger.** Grace period set by the owner: 14 days. Campaign A: 40 leads, 24 on target, 30 called, 9 entered the
 journey, 3 converted. Campaign B: 38 leads, 11 on target, 25 called, 2 entered the journey, 0 converted, 5 already in
