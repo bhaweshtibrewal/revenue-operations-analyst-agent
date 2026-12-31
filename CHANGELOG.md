@@ -2,6 +2,12 @@
 
 All notable changes to Revenue Operations Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Revenue Operations Analyst: one clean customer list out of many". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 - Fixed: `route.py` and `one_list.py` ask git whether `--out` would be tracked. In a folder that came with its own `.git/config` that could start a program on your computer. The git calls no longer start anything that config names. A plain `git clone` does not bring such a config, a zip or a copied folder can.
