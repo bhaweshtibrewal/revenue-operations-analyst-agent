@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/revenue-operations-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/revenue-operations-analyst-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,9 +19,33 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Revenue Operations Analyst Agent** is a free, open-source AI agent skill. It keeps every inbound lead routed once, owned by one person and traceable to its source. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Revenue Operations Analyst Agent** is a free, open-source AI agent skill. It makes one list out of your form, calendar, payment, newsletter and CRM exports and shows what they hide: who said stop and still gets messages, whose payment failed, who got no answer and where the buyers came from. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+<h3>Five exports, one list and what they hid</h3>
+
+Part of a captured run of `one_list.py` on five invented exports:
+
+```text
+$ python3 one_list.py --forms form.csv --calls calendar.csv --paid payments.csv --news newsletter.csv --crm crm.csv
+27 rows are 12 people. 4 buyers.
+
+1. SAID STOP, STILL ACTIVE (1). Take them out today, before the next message goes anywhere.
+  said stop in newsletter.csv line 3, still active in crm.csv line 3
+
+2. TRIED TO PAY, IT FAILED, NEVER PAID (1). The warmest people you have. Write today with a new payment link.
+  payments.csv line 6, 2026-11-21
+
+7. WHERE THE BUYERS FIRST CAME FROM, all lists together:
+  source                people  buyers       money
+  not known                  2       1    1,190.00
+  search                     3       2      980.00
+  podcast                    3       1      490.00
+  no buyer yet: ad (4)
+```
+
+It runs on your machine. The screen shows file and line, never an address.
 
 <h3>Sales sees where a lead stands</h3>
 
@@ -60,6 +84,7 @@ A lead who was already on the way before the ad is counted apart.
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
+0. Joins your exports into one row for each person and names what needs a fix (`scripts/one_list.py`).
 1. Lists every place a lead arrives and what each one captures. Partners and affiliates keep their own funnel.
 2. Writes one routing rule. A match by email or phone becomes a task for the account owner. A new person becomes a new account with an owner and a first task. A domain-only match goes to review.
 3. Stamps every new lead with its audience, its stage at entry (cold, in the funnel or existing) and the reason, inside your own form handler or CRM workflow.
@@ -73,7 +98,24 @@ The script uses only the Python standard library. It plans and never writes to a
 
 </details>
 
-## What the script does not see
+<details>
+<summary><b>Repeat the run on this page</b></summary>
+
+The run is captured from the files in this repo and shortened. To repeat it:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent
+cd revenue-operations-analyst-agent/examples
+python3 ../skills/revenue-operations-analyst-agent/scripts/one_list.py --forms form.csv --calls calendar.csv --paid payments.csv --news newsletter.csv --crm crm.csv
+```
+
+</details>
+
+
+## What the scripts do not see
+
+`one_list.py`: It does not see a person with another address and another name, a no said on the phone or a refund that is not in the export.
+The same name with two addresses is shown, never joined.
 
 `route.py`: It does not see your live CRM, or two people who share one phone number (they match as one).
 It compares the last ten digits of a phone, so a number typed without its area code does not match.
@@ -107,10 +149,9 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-On first use in a project the skill sets itself up. It reads `.crew/profile.md` (shared by every crew member) and
-`.crew/revenue-operations-analyst-agent.md`, or detects what it can from your project and asks at most 5 short questions with suggested
-defaults. It lists your lead sources and reads the accounts export columns, then asks who gets new accounts in round robin order. Skip any question, or say "reconfigure" later. No secrets are stored, only environment
-variable names.
+The skill works first and sets up later. It asks for two or more exports. After the first result it can save your answers in
+`.crew/revenue-operations-analyst-agent.md`, next to `.crew/profile.md` (shared by every crew member), when you agree. Say "reconfigure" later
+to change them. No secrets are stored, only environment variable names.
 
 ## How it works
 
@@ -123,14 +164,12 @@ variable names.
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- One rule for every web lead source. A new source joins the rule. It never gets its own path.
-- Every lead ends with exactly one owner and one open task. No lead sits unowned.
-- Never put raw records with names, emails, phones or ID numbers in git. Only scripts and anonymous totals go in.
-- Use only data the team collected with a lawful basis. Check your privacy law and each tool's terms before you enrich or import.
-- You simulate and hand over. A person applies changes in the live CRM.
+- Never change a live CRM, a newsletter list or a payment account. You give the list of changes, the user makes them.
+- No address, name or phone number in a chat, a report or git. File and line, or an id.
+- Someone who said stop is out of every list, whatever another list says.
+- Never guess an address. Data from outside is labelled as outside data.
+- A stage or a source that cannot be decided is "unclear" or "not known", never a guess.
+- Fewer than about 10 buyers: a hint, not a result. Short, plain sentences.
 
 </details>
 
@@ -202,7 +241,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Revenue Operations Analyst Agent?
 
-Revenue Operations Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It keeps every inbound lead routed once, owned by one person and traceable to its source.
+Revenue Operations Analyst Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It makes one list out of your form, calendar, payment, newsletter and CRM exports and shows what they hide: who said stop and still gets messages, whose payment failed, who got no answer and where the buyers came from.
 
 ### Is Revenue Operations Analyst Agent a Claude skill?
 
@@ -281,6 +320,7 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/revenue-operations-analyst-agent/SKILL.mdthe workflow (Agent Skills format)
 skills/revenue-operations-analyst-agent/scripts/route.py
+skills/revenue-operations-analyst-agent/scripts/one_list.py
 skills/revenue-operations-analyst-agent/references/routing rule, qualification and attribution, raw data handling
 tests/                            offline tests: python3 tests/run_all.py
 AGENTS.md                         the same workflow for other agents

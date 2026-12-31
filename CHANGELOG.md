@@ -2,6 +2,14 @@
 
 All notable changes to Revenue Operations Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/one_list.py` joins the exports of form, calendar, payments, newsletter and CRM into one row for each person. It finds people who said stop and are still active, failed payments that were never made good, people who asked and are in no other list, buyers who are still sold to, doubles and the first source of every buyer. The screen shows file and line, never an address.
+- New: `references/one-list.md` says which exports to take, what to do with each finding and how to carry a person's id into a Stripe or Paddle payment.
+- New: `examples/` holds five invented exports.
+- Changed: a founder with a few hundred contacts in several tools is the default. Routing between several owners, stage stamps and the ad ledger moved to the references. `SKILL.md` is shorter.
+- The worked example starts with one founder. The small team's example follows.
+
 ## v0.4.1
 
 - Fixed: two leads with "n/a" as their email, or a phone of all zeros, were treated as one person and the second joined the account of the first. Such a cell never matches now and is noted in `flags`.

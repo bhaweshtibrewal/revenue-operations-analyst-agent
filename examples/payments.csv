@@ -1,0 +1,6 @@
+Created (UTC),Customer Email,Customer Name,Amount,Status
+2026-09-20 08:10,ann@company-b.example,Ann Example,490.00,Paid
+2026-09-29 12:00,Ben@company-c.example,B Sample,490.00,Paid
+2026-10-02 09:30,cleo.private@mail.example,Cleo Test,"1,190.00",Paid
+2026-11-20 17:45,gia@company-h.example,Gia Model,490.00,Paid
+2026-11-21 10:00,hal@company-i.example,Hal Mock,490.00,Failed
