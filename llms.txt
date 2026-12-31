@@ -1,6 +1,6 @@
 # Revenue Operations Analyst Agent
 
-> Revenue Operations Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. Free under Apache-2.0.
+> Revenue Operations Analyst Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. One list out of five exports, with the people who fell between them. Joins and checks the exports with scripts and never changes a live CRM. Free under Apache-2.0.
 
 Revenue Operations Analyst Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent. Apache-2.0. See NOTICE.
