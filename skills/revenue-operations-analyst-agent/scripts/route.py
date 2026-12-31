@@ -7,7 +7,7 @@ accounts.csv columns: account_id, owner, emails (semicolon list), phones (semico
 Usage: route.py --leads leads.csv --accounts accounts.csv --owners "A,B" --out plan.csv [--free-mail extra.com,more.org]
 
 A cell that is not an email or a phone number ("n/a", all zeros) never matches anybody and is noted in flags.
-Exit codes: 0 plan written, 2 refused or bad input (a missing column, no leads, an output path git would track).
+Exit codes: 0 plan written, 2 refused or bad input (a missing column, no leads, an output path that exists or that git would track).
 
 It does NOT see: your live CRM, or two people who share one phone number (they match as one).
 It compares the last ten digits of a phone, so a number typed without its area code does not match.
@@ -120,21 +120,31 @@ def route(leads, accounts, owners, free_mail=FREE_MAIL):
     return plan
 
 
+def safe_git(folder, *args, data=b""):
+    """git for a folder that may come from somebody else: no program named in its .git/config starts (fsmonitor, hook, pager,
+    signature check, fetch). Not for status, add, checkout or a diff of working files: those start the filters the config names.
+    Gives return code 127 when git did not run."""
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="none", LC_ALL="C")
+    cmd = ["git", "--no-pager", "-C", str(folder), "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + os.devnull,
+           "-c", "log.showSignature=false", *args]
+    try:
+        return subprocess.run(cmd, input=data, capture_output=True, env=env, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(cmd, 127, b"", b"git did not run")
+
+
 def git_tracks(path):
     """True when path sits inside a git work tree and is not ignored."""
     path = pathlib.Path(path).resolve()
     folder = path.parent
-    try:
-        inside = subprocess.run(["git", "-C", str(folder), "rev-parse", "--is-inside-work-tree"],
-                                capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"})
-    except FileNotFoundError:  # no git on this machine: only a .git folder above would make it a repo
+    inside = safe_git(folder, "rev-parse", "--is-inside-work-tree")
+    if inside.returncode == 127:  # no git on this machine: only a .git folder above would make it a repo
         return any((p / ".git").exists() for p in (folder, *folder.parents))
-    if inside.returncode != 0 and "not a git repository" not in inside.stderr:
+    if inside.returncode != 0 and b"not a git repository" not in inside.stderr:
         return True  # git could not answer, so do not write people's data here
-    if inside.returncode != 0 or inside.stdout.strip() != "true":
+    if inside.returncode != 0 or inside.stdout.strip() != b"true":
         return False
-    ignored = subprocess.run(["git", "-C", str(folder), "check-ignore", "-q", str(path)])
-    return ignored.returncode != 0
+    return safe_git(folder, "check-ignore", "-q", str(path)).returncode != 0
 
 
 def summary(plan):
@@ -223,6 +233,9 @@ def main(argv=None):
     if pathlib.Path(a.out).resolve() in (pathlib.Path(a.leads).resolve(), pathlib.Path(a.accounts).resolve()):
         print(f"refused: {a.out} is an input file. Write the plan somewhere else.", file=sys.stderr)
         return 2
+    if os.path.lexists(a.out):
+        print(f"refused: {a.out} is there already. Give a new name.", file=sys.stderr)
+        return 2
     if git_tracks(a.out):
         print(f"refused: {a.out} would be tracked by git. Write it to an ignored folder.", file=sys.stderr)
         return 2
@@ -243,7 +256,7 @@ def main(argv=None):
         for kind, column in (("email", "emails"), ("phone", "phones")):
             if any(not_read(kind, x) for x in re.split(r"[;,\n]", r.get(column) or "")):
                 print(f"note: account {r['account_id']}: an entry in {column} is not readable and matches nobody", file=sys.stderr)
-    with open(a.out, "w", newline="", encoding="utf-8") as f:
+    with open(a.out, "x", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["lead_id", "action", "account_id", "owner", "task", "flags"])
         w.writeheader()
         w.writerows(plan)

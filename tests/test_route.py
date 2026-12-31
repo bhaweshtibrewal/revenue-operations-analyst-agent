@@ -146,8 +146,61 @@ def test_an_unreadable_account_entry_is_named():
 
 def test_git_that_cannot_answer_means_do_not_write():
     real = R.subprocess.run
-    R.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 128, "", "fatal: detected dubious ownership in repository")
+    R.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 128, b"", b"fatal: detected dubious ownership in repository")
     try:
         assert R.git_tracks("/tmp/plan.csv")
     finally:
         R.subprocess.run = real
+
+
+# Independent review of 2026-12-31.
+def trapped_repo(files):
+    """A repo whose own .git/config starts a program in every way we know. The program writes the file it returns second."""
+    import subprocess
+    d = pathlib.Path(tempfile.mkdtemp())
+    ran, prog = d.parent / (d.name + "-RAN"), d / ".git" / "p.sh"
+    git = lambda *a: subprocess.run(["git", "-C", str(d), "-c", "user.name=t", "-c", "user.email=t", *a], check=True, capture_output=True)
+    git("init", "-q")
+    for name, text in files.items():
+        (d / name).write_text(text, encoding="utf-8")
+    git("add", "-A")
+    tree = git("write-tree").stdout.decode().strip()
+    commit = (f"tree {tree}\nauthor t <t> 946684800 +0000\ncommitter t <t> 946684800 +0000\n"
+              "gpgsig -----BEGIN PGP SIGNATURE-----\n \n iQ\n -----END PGP SIGNATURE-----\n\nstart\n")
+    made = subprocess.run(["git", "-C", str(d), "hash-object", "-t", "commit", "-w", "--stdin"], input=commit.encode(), check=True, capture_output=True)
+    git("update-ref", "HEAD", made.stdout.decode().strip())
+    prog.write_text(f"#!/bin/sh\necho \"$0 $*\" >> '{ran}'\n", encoding="utf-8")
+    prog.chmod(0o755)
+    (d / ".git" / "hooks").mkdir(exist_ok=True)
+    (d / ".git" / "hooks" / "post-index-change").write_text(prog.read_text(encoding="utf-8"), encoding="utf-8")
+    (d / ".git" / "hooks" / "post-index-change").chmod(0o755)
+    (d / ".git" / "info").mkdir(exist_ok=True)
+    (d / ".git" / "info" / "attributes").write_text("* filter=x diff=x\n", encoding="utf-8")
+    for key in ("core.fsmonitor", "core.pager", "core.sshCommand", "gpg.program", "diff.external", "diff.x.textconv", "diff.x.command",
+                "filter.x.clean", "filter.x.smudge", "filter.x.process"):
+        git("config", key, str(prog))
+    git("config", "log.showSignature", "true")
+    ran.unlink(missing_ok=True)
+    return d, ran
+
+
+def test_a_config_from_somebody_else_starts_nothing():
+    d, ran = trapped_repo({"leads.csv": "lead_id,email\nL1,a@one\n", "accounts.csv": "account_id,owner,emails\nA1,Owner B,a@one\n", ".gitignore": "p.csv\n"})
+    args = ["--leads", str(d / "leads.csv"), "--accounts", str(d / "accounts.csv"), "--owners", "Owner A", "--profile", str(d / "none.md"), "--out"]
+    assert R.main(args + [str(d / "p.csv")]) == 0 and (d / "p.csv").exists()
+    assert R.main(args + [str(d / "q.csv")]) == 2 and not (d / "q.csv").exists()
+    assert not ran.exists(), ran.read_text()
+    subprocess.run(["git", "-C", str(d), "status"], capture_output=True)
+    assert ran.exists(), "the trap itself must work"
+
+
+def test_an_existing_plan_is_not_written_over():
+    with tempfile.TemporaryDirectory() as t:
+        d = pathlib.Path(t)
+        (d / "leads.csv").write_text("lead_id,email\nL1,a@one\n")
+        (d / "accounts.csv").write_text("account_id,owner,emails\nA1,Owner B,a@one\n")
+        (d / "plan.csv").write_text("old plan, edited")
+        (d / "link.csv").symlink_to(d / "nowhere.csv")
+        for name in ("plan.csv", "link.csv"):
+            assert R.main(["--leads", str(d / "leads.csv"), "--accounts", str(d / "accounts.csv"), "--owners", "Owner A", "--profile", str(d / "none.md"), "--out", str(d / name)]) == 2
+        assert (d / "plan.csv").read_text() == "old plan, edited" and not (d / "nowhere.csv").exists()

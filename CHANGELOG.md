@@ -2,6 +2,13 @@
 
 All notable changes to Revenue Operations Analyst Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: `route.py` and `one_list.py` ask git whether `--out` would be tracked. In a folder that came with its own `.git/config` that could start a program on your computer. The git calls no longer start anything that config names. A plain `git clone` does not bring such a config, a zip or a copied folder can.
+- Fixed: `route.py --out` wrote over an existing plan without a word, also one you had corrected by hand. It stops now and asks for a new name. If you run it on a schedule with the same name, put the date in the name.
+- Fixed: `one_list.py` printed what people typed as their source or status, which can hold an address or a phone number. The screen says "hidden, see --out" for those now and shows no control codes.
+- Fixed: an amount such as `1.234 €` was counted as 1.23. It can be a thousand or one and a bit, so the row is named as not readable now and the run ends with exit 1. Totals from earlier runs on exports with such amounts are too low: run them again with `1234` or `1.234,00`.
+
 ## v0.5.0
 
 - New: `scripts/one_list.py` joins the exports of form, calendar, payments, newsletter and CRM into one row for each person. It finds people who said stop and are still active, failed payments that were never made good, people who asked and are in no other list, buyers who are still sold to, doubles and the first source of every buyer. The screen shows file and line, never an address.

@@ -1,7 +1,7 @@
 {
   "name": "revenue-operations-analyst-agent",
   "description": "Use when contacts sit in several lists: one list from form, calendar, payments, newsletter and CRM exports, duplicates in the CRM, where buyers first came from, people who paid or unsubscribed but still get sales messages, failed payments nobody followed up. Also for a routing rule for a new form, tagging each new lead as cold, mid-journey or existing customer, a definition of a qualified lead and who gets credit, a ledger of which ad campaign sends leads that sales can close, cleaning an export into a call list and keeping personal data out of git. Joins and checks the exports with scripts and never changes a live CRM. Not for choosing the next programme for each audience (use demand-generation-manager-agent), sending cold email (use outbound-automation-engineer-agent) or judging ads (use paid-media-manager-agent).",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

@@ -111,3 +111,24 @@ def test_example():
     with contextlib.redirect_stdout(out):
         code = w.main(["--forms", str(e / "form.csv"), "--calls", str(e / "calendar.csv"), "--paid", str(e / "payments.csv"), "--news", str(e / "newsletter.csv"), "--crm", str(e / "crm.csv")])
     assert code == 1 and "27 rows are 12 people. 4 buyers." in out.getvalue(), out.getvalue()
+
+
+# Independent review of 2026-12-31.
+def test_free_text_on_the_screen_holds_no_address_number_or_control_code():
+    form = f"email,name,date,source\na AT b.example,Ann B,2026-01-02,Told by jane{AT}corp.example\nb AT b.example,Bo B,2026-01-02,call {'555 ' * 3}\nc AT b.example,Cy B,2026-01-02,\x1b[31mred\u202eteam 2026-01-02\n"
+    crm = f"email,status\na AT b.example,ask jane{AT}corp.example\n"
+    code, out, rows = run({"forms": form, "paid": PAID, "crm": crm}, out=True)
+    assert AT not in out and "jane" not in out and "555" not in out and "\x1b" not in out and "\u202e" not in out, out
+    assert "redteam 2026-01-02" in out and out.count("hidden, see --out") == 3, out
+    assert rows[0]["first_source"].startswith("Told by jane"), rows
+    code, out, _ = run({"forms": f"ann,x jane{AT}corp.example\n1,2\n", "paid": PAID})
+    assert code == 2 and AT not in out, out
+
+
+def test_an_amount_that_can_be_read_two_ways_is_named():
+    for v in ("1.234", "1.234 \u20ac", "EUR 12.500"):
+        assert w.money(v) is None, v
+        code, out, _ = run({"forms": FORM, "paid": PAID.replace('"1,234.50"', v)})
+        assert code == 1 and "a thousand or one and a bit" in out, out
+    for v, want in (("1.234,00 \u20ac", 1234), ("1,234", 1234), ("0.125", 0.125), ("12.50", 12.5), ("1234.5", 1234.5), ("1.23", 1.23)):
+        assert w.money(v) == want, v

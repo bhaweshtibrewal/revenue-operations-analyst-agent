@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Revenue Operations Analyst Agent
@@ -51,6 +51,7 @@ No Python: do it in a sheet with one column of addresses in lower case and a mar
 4. **One rule for new leads,** when more than one person or more than one form is involved: match by email, then by phone. A match
    is a task for the owner of that contact, no match is a new contact. `references/routing-rule.md`. Test it on exports:
    `python3 scripts/route.py --leads leads.csv --accounts accounts.csv --owners "Owner A" --out private/plan.csv`.
+   It does not write over a file: give each run a new name.
 5. **Paid ads:** a ledger with one row for each lead up to the sale. No credit for people who were on the way before the
    ad. Stage stamps and the ledger: `references/entry-stamp-and-ledger.md`.
 6. **Qualified lead and credit:** write both down before a report uses them. `references/qualification-and-attribution.md`.

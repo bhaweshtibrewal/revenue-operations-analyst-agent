@@ -23,6 +23,7 @@ import io
 import os
 import re
 import sys
+import unicodedata
 
 _spec = importlib.util.spec_from_file_location("route", os.path.join(os.path.dirname(os.path.abspath(__file__)), "route.py"))
 route = importlib.util.module_from_spec(_spec)
@@ -43,6 +44,15 @@ BAD = re.compile(r"fail|refund|declin|cancel|void|incomplete|requires|disput")
 YES, NO = ("yes", "y", "true", "1", "x"), ("", "no", "n", "false", "0", "-", "n/a", "null", "none")
 
 
+PRIVATE = re.compile(r"@|\d{7}|(?:\d[\s().+-]*){9}")
+
+
+def shown(text):
+    """Free text of a file as the screen may show it: no control codes or hidden characters, no address and no long number."""
+    text = "".join(c for c in text if unicodedata.category(c)[0] != "C")
+    return "hidden, see --out" if PRIVATE.search(text) else text
+
+
 def fail(message):
     print(f"one_list: {message}", file=sys.stderr)
     raise SystemExit(2)
@@ -57,10 +67,15 @@ def person_mail(value):
     return f"{user.replace('.', '')}@gmail.com" if host in ("gmail.com", "googlemail.com") else f"{user}@{host}"
 
 
+THOUSAND_OR_ONE = re.compile(r"[1-9]\d{0,2}\.\d{3}")  # 1.234 is a thousand in Berlin and one and a bit in Boston
+
+
 def money(value):
     text = re.sub(r"(?i)\b(?:usd|eur|gbp|inr|aud|cad|rs)\b\.?|[\s$€£₹']", "", value or "")
     minus = text.startswith(("(", "-"))
     text = text.strip("()-")
+    if THOUSAND_OR_ONE.fullmatch(text):
+        return None
     if re.fullmatch(r"\d{1,3}(\.\d{3})+,\d{1,2}|\d+,\d{1,2}", text):
         text = text.replace(".", "").replace(",", ".")
     elif re.fullmatch(r"\d{1,3}(,\d{2,3})*(\.\d+)?|\d+(\.\d+)?", text):
@@ -92,7 +107,7 @@ def read(path, kind):
                 if kind == "stop" and any(route.norm_email(c) for c in r):
                     head = {"email": next(k for k, c in enumerate(r) if route.norm_email(c))}  # a bare list with no header
                 else:
-                    fail(f"{path} has no email or phone column. The header read was: {', '.join(names)[:120]}")
+                    fail(f"{path} has no email or phone column. The header read was: {', '.join(map(shown, names))[:120]}")
             else:
                 continue
         rec = {f: (r[i].strip() if i < len(r) else "") for f, i in head.items()}
@@ -156,7 +171,7 @@ def main(argv=None):
     if len(files) < 2:
         fail("give at least two files, for example --forms form.csv --paid payments.csv")
     if a.out:
-        if os.path.exists(a.out):
+        if os.path.lexists(a.out):
             fail(f"{a.out} is there already. Give a new name")
         if not os.path.isdir(os.path.dirname(os.path.abspath(a.out))):
             fail(f"the folder of {a.out} does not exist")
@@ -176,14 +191,15 @@ def main(argv=None):
             status, out = r.get("status", "").lower(), r.get("out", "").strip().lower()
             r["stop"] = kind == "stop" or bool(GONE.search(status)) or out not in NO
             if out not in NO + YES and not re.search(r"\d{4}", out):
-                odd.append(f"{r['at']}: unsubscribed says {out!r}, read as yes")
+                odd.append(f"{r['at']}: unsubscribed says {shown(out)!r}, read as yes")
             r["sum"] = 0.0
             if kind == "paid":
                 v = money(r.get("amount"))
                 if BAD.search(status):
                     r["sum"], r["unpaid"] = 0.0, True
                 elif v is None:
-                    odd.append(f"{r['at']}: the amount could not be read. Counted as a buyer with 0")
+                    odd.append(f"{r['at']}: the amount could not be read. Counted as a buyer with 0"
+                               + (". An amount like 1.234 can be a thousand or one and a bit: write 1234 or 1.234,00" if re.search(r"\d\.\d{3}(?!\d)", r.get("amount", "")) else ""))
                 else:
                     r["sum"] = v
             rows.append(r)
@@ -214,7 +230,7 @@ def main(argv=None):
         if said and live:
             bad.append(f"said stop in {said[0]['at']}, still active in {', '.join(live)}")
     show("1. SAID STOP, STILL ACTIVE", bad, "Take them out today, before the next message goes anywhere.")
-    pays = [f"{one(g, 'paid')}: still {next(r.get('status') or 'open' for r in g if r['kind'] == 'crm')!r} in {one(g, 'crm')}" for g in buyers if has(g, "crm") and
+    pays = [f"{one(g, 'paid')}: still {next(repr(shown(r.get('status') or 'open')) for r in g if r['kind'] == 'crm')} in {one(g, 'crm')}" for g in buyers if has(g, "crm") and
             not any(re.search(r"customer|won|paid|client", (r.get("status") or "").lower()) for r in g if r["kind"] == "crm")]
     tried = [f"{r['at']}, {r['day'] or 'no date'}" for g in people if g not in buyers for r in g if r["kind"] == "paid" and
              re.search(r"fail|declin|incomplete|requires", r.get("status", "").lower())]
@@ -259,10 +275,10 @@ def main(argv=None):
         print("\n7. WHERE THE BUYERS FIRST CAME FROM, all lists together:")
         print(f"  {'source':<20}{'people':>8}{'buyers':>8}{'money':>12}")
         for s, (k, v) in sorted(table.items(), key=lambda x: (-x[1][1], x[0])):
-            print(f"  {s[:19]:<20}{came.get(s, k):>8}{k:>8}{v:>12,.2f}")
+            print(f"  {shown(s)[:19]:<20}{came.get(s, k):>8}{k:>8}{v:>12,.2f}")
         none = sorted(((c, s) for s, c in came.items() if s not in table), reverse=True)
         if none:
-            print("  no buyer yet: " + ", ".join(f"{s} ({c})" for c, s in none[:8]))
+            print("  no buyer yet: " + ", ".join(f"{shown(s)} ({c})" for c, s in none[:8]))
         if blind:
             print(f"  For {blind} of {len(buyers)} buyers no list says where they came from. Ask them: \"How did you first hear of us?\"")
         cur = {m for r in rows if r["kind"] == "paid" for m in re.findall(r"[$€£₹]|\b[A-Z]{3}\b", r.get("amount", ""))}
