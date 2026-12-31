@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Revenue Operations Analyst Agent: Keeps every inbound lead routed once, owned by one person and traceable to its source. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Revenue Operations Analyst Agent: One list out of five exports, with the people who fell between them. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Revenue Operations Analyst Agent: AI agent skill
 
-<h3>Every new lead gets one owner and one record, whichever form it came from.</h3>
+<h3>One list out of five exports, with the people who fell between them.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="From the worked example: the old setup would make 14 duplicate accounts from 120 leads, then one rule makes none." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of one_list.py on five invented exports: 27 rows are 12 people. One said stop and is still active, one payment failed and three got no answer." width="100%"></picture></p>
 
 </div>
 
@@ -23,11 +23,11 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>Sales sees where a lead stands</h3>
+<h3>Where the buyers really came from</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Sales sees where a lead stands: quoted from the worked example" width="470">
+<img align="right" src="assets/row-1.svg" alt="Where the buyers really came from: quoted from the worked example" width="470">
 
-Each lead is stamped cold, in the funnel or existing as it arrives, with the reason beside it.
+It names the first source of every buyer. When none is known it says so, and you ask.
 
 <br clear="all">
 
@@ -55,7 +55,7 @@ A lead who was already on the way before the ad is counted apart.
 
 <br clear="all">
 
-**What it won't do:** judging the ads (use the [Paid Media Manager Agent](https://github.com/bhaweshtibrewal/paid-media-manager-agent)) or choosing which programme each audience gets (use the [Demand Generation Manager Agent](https://github.com/bhaweshtibrewal/demand-generation-manager-agent)).
+**What it won't do:** choosing the next programme for each audience (use the [Demand Generation Manager Agent](https://github.com/bhaweshtibrewal/demand-generation-manager-agent)), sending cold email (use the [Outbound Automation Engineer Agent](https://github.com/bhaweshtibrewal/outbound-automation-engineer-agent)) or judging ads (use the [Paid Media Manager Agent](https://github.com/bhaweshtibrewal/paid-media-manager-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -87,14 +87,19 @@ python3 ../skills/revenue-operations-analyst-agent/scripts/one_list.py --forms f
 
 </details>
 
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
 
-## What the scripts do not see
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
 
-`one_list.py`: It does not see a person with another address and another name, a no said on the phone or a refund that is not in the export.
-The same name with two addresses is shown, never joined.
+```bash
+git clone https://github.com/bhaweshtibrewal/revenue-operations-analyst-agent
+cd revenue-operations-analyst-agent/examples
+python3 ../skills/revenue-operations-analyst-agent/scripts/one_list.py --forms form.csv --calls calendar.csv --paid payments.csv --news newsletter.csv --crm crm.csv | sed -n 7,22p
+```
 
-`route.py`: It does not see your live CRM, or two people who share one phone number (they match as one).
-It compares the last ten digits of a phone, so a number typed without its area code does not match.
+</details>
 
 ## Quick install
 
@@ -322,6 +327,19 @@ pip install skills-ref && agentskills validate skills/revenue-operations-analyst
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the scripts do not see
+
+`one_list.py`: It does not see a person with another address and another name, a no said on the phone or a refund that is not in the export.
+The same name with two addresses is shown, never joined.
+
+`route.py`: It does not see your live CRM, or two people who share one phone number (they match as one).
+It compares the last ten digits of a phone, so a number typed without its area code does not match.
 
 </details>
 
