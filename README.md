@@ -23,30 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>Five exports, one list and what they hid</h3>
-
-Part of a captured run of `one_list.py` on five invented exports:
-
-```text
-$ python3 one_list.py --forms form.csv --calls calendar.csv --paid payments.csv --news newsletter.csv --crm crm.csv
-27 rows are 12 people. 4 buyers.
-
-1. SAID STOP, STILL ACTIVE (1). Take them out today, before the next message goes anywhere.
-  said stop in newsletter.csv line 3, still active in crm.csv line 3
-
-2. TRIED TO PAY, IT FAILED, NEVER PAID (1). The warmest people you have. Write today with a new payment link.
-  payments.csv line 6, 2026-11-21
-
-7. WHERE THE BUYERS FIRST CAME FROM, all lists together:
-  source                people  buyers       money
-  not known                  2       1    1,190.00
-  search                     3       2      980.00
-  podcast                    3       1      490.00
-  no buyer yet: ad (4)
-```
-
-It runs on your machine. The screen shows file and line, never an address.
-
 <h3>Sales sees where a lead stands</h3>
 
 <img align="right" src="assets/row-1.svg" alt="Sales sees where a lead stands: quoted from the worked example" width="470">
