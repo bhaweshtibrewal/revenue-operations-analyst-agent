@@ -1,5 +1,5 @@
 {
-  "description": "Revenue Operations Analyst Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. Apache-2.0.",
+  "description": "Revenue Operations Analyst Agent: a free, open-source AI agent skill for any AI assistant or agent. It keeps every inbound lead routed once, owned by one person, stamped with its audience and stage at entry and traceable to its source. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/revenue-operations-analyst-agent/",
   "topics": [
     "revops",
@@ -12,16 +12,13 @@
     "sales",
     "reporting",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "open-source",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
